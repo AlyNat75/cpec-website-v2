@@ -9,50 +9,24 @@ import { useEffect, useRef, useState } from "react";
 // DATA — firms our members have placed at, by side of the street
 // —————————————————————————————————————————————
 
-type Group = { label?: string; logos: string[] };
+// One combined collage (sell-side and buy-side together), laid out row by row.
+// Tier sets the logo size: 1 = biggest (top firms) ... 4 = smallest.
+type Logo = [src: string, tier: 1 | 2 | 3 | 4];
 
-const GROUPS: Group[] = [
-  {
-    label: "Sell-Side",
-    logos: [
-      "/placement/cpec_goldman.png",
-      "/placement/cpec_jpmchase.png",
-      "/placement/cpec_ms.png",
-      "/placement/cpec_centerview.png",
-      "/placement/cpec_lazard.png",
-      "/placement/cpec_citi.png",
-      "/placement/cpec_bofa.png",
-      "/placement/cpec_ubs.png",
-      "/placement/cpec_barclays.svg",
-      "/placement/cpec_deutsche.png",
-      "/placement/cpec_jefferies.svg",
-      "/placement/cpec_wellsfargo.png",
-      "/placement/cpec_rothschild.png",
-      "/placement/cpec_soloman.png",
-      "/placement/cpec_rbc.png",
-      "/placement/cpec_macquarie.png",
-      "/placement/cpec_capitalone.png",
-      "/placement/cpec_mdg.png",
-      "/placement/cpec_kohlberg.png",
-      "/placement/cpec_bcg.jpg",
-    ],
-  },
-  {
-    label: "Buy-Side",
-    logos: [
-      "/placement/cpec_stepstone.png",
-      "/placement/cpec_odyssey_ip.png",
-      "/placement/cpec_rosecliff.png",
-      "/placement/bdt.png",
-      "/placement/cpec_bnp.png",
-      "/placement/cpec_alpine_white.png",
-      "/placement/cpec_blackrock.jpg",
-      "/placement/cpec_ares.png",
-      "/placement/cpec_millennium.png",
-      "/placement/cpec_tishman.jpg",
-      "/placement/cpec_convergent.png",
-    ],
-  },
+const TIER_WIDTH: Record<number, string> = {
+  1: "w-[calc(50%-0.5rem)] md:w-[280px]",
+  2: "w-[calc(50%-0.5rem)] md:w-[225px]",
+  3: "w-[calc(33.333%-0.7rem)] md:w-[180px]",
+  4: "w-[calc(33.333%-0.7rem)] md:w-[140px]",
+};
+
+const ROWS: Logo[][] = [
+  [["/placement/cpec_goldman.png", 1], ["/placement/cpec_jpmchase.png", 1], ["/placement/cpec_ms.png", 1], ["/placement/cpec_citi.png", 2]],
+  [["/placement/cpec_centerview.png", 1], ["/placement/cpec_lazard.png", 1], ["/placement/bdt.png", 1], ["/placement/cpec_jefferies.svg", 2]],
+  [["/placement/cpec_bofa.png", 2], ["/placement/cpec_millennium.png", 2], ["/placement/cpec_ares.png", 2], ["/placement/cpec_rothschild.png", 3], ["/placement/cpec_ubs.png", 3]],
+  [["/placement/cpec_barclays.svg", 3], ["/placement/cpec_deutsche.png", 3], ["/placement/cpec_wellsfargo.png", 3], ["/placement/cpec_blackrock.jpg", 3], ["/placement/cpec_odyssey_ip.png", 3], ["/placement/cpec_stepstone.png", 3]],
+  [["/placement/cpec_tishman.jpg", 3], ["/placement/cpec_rbc.png", 4], ["/placement/cpec_macquarie.png", 4], ["/placement/cpec_soloman.png", 4], ["/placement/cpec_bcg.jpg", 4], ["/placement/cpec_kohlberg.png", 4], ["/placement/cpec_mdg.png", 4]],
+  [["/placement/cpec_capitalone.png", 4], ["/placement/cpec_alpine_white.png", 4], ["/placement/cpec_bnp.png", 4], ["/placement/cpec_rosecliff.png", 4], ["/placement/cpec_convergent.png", 4]],
 ];
 
 // CSS scale applied to the container div.
@@ -68,15 +42,15 @@ const SCALE: Record<string, string> = {
   "/placement/cpec_convergent.png": "scale-[1.35]",
   "/placement/cpec_odyssey_ip.png": "scale-[1.25]",
   "/placement/cpec_citi.png":       "scale-[1.15]",
-  "/placement/cpec_ms.png":         "scale-[0.85]",
+  "/placement/cpec_ms.png":         "scale-[0.95]",
   "/placement/cpec_barclays.svg":   "scale-[1.05]",
   "/placement/cpec_jefferies.svg":  "scale-[0.7]",
   "/placement/cpec_bofa.png":       "scale-[1.9]",
   "/placement/bdt.png":             "scale-[0.85]",
   // Summer 2026 (citi/jpm already above)
   "/placement/cpec_wellsfargo.png": "scale-[1.4]",
-  "/placement/cpec_goldman.png":    "scale-[1.0]",
-  "/placement/cpec_lazard.png":     "scale-[0.85]",
+  "/placement/cpec_goldman.png":    "scale-[1.3]",
+  "/placement/cpec_lazard.png":     "scale-[0.72]",
   "/placement/cpec_bcg.jpg":        "scale-[1.2]",
   "/placement/cpec_centerview.png": "scale-[1.3]",
   "/placement/cpec_rothschild.png": "scale-[1.3]",
@@ -123,8 +97,8 @@ export default function PlacementPageClient() {
       </section>
 
       {/* Year groups */}
-      <section className="mx-auto w-full max-w-7xl px-6 py-16 md:py-20 space-y-16 text-center">
-        <AnimatedGroups groups={GROUPS} />
+      <section className="mx-auto w-full max-w-7xl px-6 py-16 md:py-20 text-center">
+        <Collage rows={ROWS} />
       </section>
 
       <Footer />
@@ -133,70 +107,45 @@ export default function PlacementPageClient() {
 }
 
 // —————————————————————————————————————————————
-// ANIMATED GROUPS
+// COLLAGE — fades in when scrolled into view
 // —————————————————————————————————————————————
-function AnimatedGroups({ groups }: { groups: Group[] }) {
-  const groupRefs = useRef<HTMLDivElement[]>([]);
-  const [visible, setVisible] = useState<Record<number, boolean>>({});
+function Collage({ rows }: { rows: Logo[][] }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const reveal = (idx: number) =>
-      setVisible((v) => (v[idx] ? v : { ...v, [idx]: true }));
-
     const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const idx = Number((entry.target as HTMLElement).dataset.groupIndex);
-          if (entry.isIntersecting) { reveal(idx); io.unobserve(entry.target); }
-        });
-      },
-      { threshold: 0, rootMargin: "0px 0px -20% 0px" }
+      ([entry]) => { if (entry.isIntersecting) { setShow(true); io.disconnect(); } },
+      { threshold: 0, rootMargin: "0px 0px -15% 0px" }
     );
-    groupRefs.current.forEach((el) => el && io.observe(el));
-
-    const onScroll = () => {
-      const vh = window.innerHeight || 0;
-      groupRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        if (el.getBoundingClientRect().top < vh * 0.9) reveal(idx);
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); };
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
   }, []);
 
+  let n = 0;
   return (
-    <>
-      {groups.map((g, idx) => (
-        <div
-          key={g.label ?? idx}
-          data-group-index={idx}
-          ref={(el) => { if (el) groupRefs.current[idx] = el; }}
-          className={[
-            "transition-all duration-700 ease-out will-change-transform",
-            visible[idx] ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6",
-          ].join(" ")}
-        >
-          {g.label ? <h2 className="mb-8 text-3xl md:text-4xl font-normal">{g.label}</h2> : null}
-          <div className="flex flex-wrap justify-center gap-x-10 gap-y-8 md:gap-x-10 md:gap-y-10">
-            {g.logos.map((src, i) => (
+    <div ref={ref} className="space-y-1 md:space-y-0">
+      {rows.map((row, r) => (
+        <div key={r} className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 md:gap-x-4">
+          {row.map(([src, tier]) => {
+            const i = n++;
+            return (
               <div
-                key={`${src}-${i}`}
+                key={src}
                 className={[
-                  "w-[calc(50%-1.5rem)] sm:w-[calc(33.333%-2rem)] md:w-[270px]",
+                  TIER_WIDTH[tier],
                   "transition-all duration-700 will-change-transform",
-                  visible[idx] ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4",
+                  show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4",
                 ].join(" ")}
-                style={{ transitionDelay: visible[idx] ? `${80 + i * 55}ms` : "0ms" }}
+                style={{ transitionDelay: show ? `${60 + i * 40}ms` : "0ms" }}
               >
                 <LogoCard src={src} />
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       ))}
-    </>
+    </div>
   );
 }
 
@@ -212,7 +161,7 @@ function LogoCard({ src }: { src: string }) {
       className="relative"
       style={{ aspectRatio: "3 / 1" }}
     >
-      <div className={`absolute inset-0 flex items-center justify-center p-4 md:p-6 ${scale}`}>
+      <div className={`absolute inset-0 flex items-center justify-center p-2 md:p-3 ${scale}`}>
         <Image
           src={src}
           alt="Placement logo"
