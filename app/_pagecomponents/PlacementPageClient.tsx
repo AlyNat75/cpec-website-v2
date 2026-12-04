@@ -9,91 +9,63 @@ import { useEffect, useRef, useState } from "react";
 // DATA — firms our members have placed at, by side of the street
 // —————————————————————————————————————————————
 
-// One combined collage (sell-side and buy-side together). The grid packs tiles
-// densely, so bigger tiles (top firms) and smaller ones interlock like a collage.
-// Tier sets the tile size: 1 = biggest ... 4 = smallest.
-type Logo = [src: string, tier: 1 | 2 | 3 | 4];
+// One combined collage (sell-side and buy-side together). Logos are trimmed to their
+// ink (public/placement/tight) and sized by tier so each one covers a similar area
+// whatever its shape: 1 = biggest (top firms) ... 4 = smallest.
+type Logo = [src: string, tier: 1 | 2 | 3 | 4, ratio: number];
 
-const TIER_TILE: Record<number, string> = {
-  1: "col-span-3 row-span-6",
-  2: "col-span-3 row-span-4",
-  3: "col-span-2 row-span-4",
-  4: "col-span-2 row-span-3",
+const TIER_AREA: Record<number, number> = { 1: 15500, 2: 10500, 3: 7000, 4: 5200 };
+const TIER_MAX_H: Record<number, number> = { 1: 110, 2: 88, 3: 66, 4: 56 };
+
+// Per-logo nudges for wordmarks that look heavier/lighter than their size suggests
+const BOOST: Record<string, number> = {
+  "/placement/tight/cpec_centerview.png": 1.6,
+  "/placement/tight/cpec_lazard.png": 0.85,
+  "/placement/tight/cpec_blackrock.png": 0.7,
+  "/placement/cpec_jefferies.svg": 0.8,
+  "/placement/tight/cpec_millennium.png": 1.15,
 };
+
+function logoSize(src: string, tier: number, ratio: number) {
+  let h = Math.sqrt((TIER_AREA[tier] * (BOOST[src] ?? 1)) / ratio);
+  h = Math.min(h, TIER_MAX_H[tier]);
+  return { w: Math.round(h * ratio), h: Math.round(h) };
+}
 
 const LOGOS: Logo[] = [
-  ["/placement/cpec_goldman.png", 1],
-  ["/placement/bdt.png", 1],
-  ["/placement/cpec_citi.png", 2],
-  ["/placement/cpec_jpmchase.png", 1],
-  ["/placement/cpec_blackrock.jpg", 2],
-  ["/placement/cpec_ms.png", 1],
-  ["/placement/cpec_ubs.png", 3],
-  ["/placement/cpec_jefferies.svg", 2],
-  ["/placement/cpec_centerview.png", 1],
-  ["/placement/cpec_barclays.svg", 2],
-  ["/placement/cpec_lazard.png", 1],
-  ["/placement/cpec_bofa.png", 2],
-  ["/placement/cpec_deutsche.png", 3],
-  ["/placement/cpec_millennium.png", 2],
-  ["/placement/cpec_wellsfargo.png", 3],
-  ["/placement/cpec_ares.png", 2],
-  ["/placement/cpec_rothschild.png", 2],
-  ["/placement/cpec_rbc.png", 3],
-  ["/placement/cpec_odyssey_ip.png", 3],
-  ["/placement/cpec_stepstone.png", 3],
-  ["/placement/cpec_tishman.jpg", 3],
-  ["/placement/cpec_macquarie.png", 3],
-  ["/placement/cpec_bnp.png", 3],
-  ["/placement/cpec_bcg.jpg", 4],
-  ["/placement/cpec_soloman.png", 4],
-  ["/placement/cpec_kohlberg.png", 4],
-  ["/placement/cpec_mdg.png", 4],
-  ["/placement/cpec_capitalone.png", 4],
-  ["/placement/cpec_alpine_white.png", 4],
-  ["/placement/cpec_rosecliff.png", 4],
-  ["/placement/cpec_convergent.png", 4],
+  ["/placement/tight/cpec_goldman.png", 1, 2.332],
+  ["/placement/tight/bdt.png", 1, 4.867],
+  ["/placement/tight/cpec_jpmchase.png", 1, 6.291],
+  ["/placement/tight/cpec_citi.png", 2, 3.619],
+  ["/placement/tight/cpec_ms.png", 1, 6.152],
+  ["/placement/tight/cpec_blackrock.png", 2, 6.264],
+  ["/placement/tight/cpec_ubs.png", 3, 2.729],
+  ["/placement/tight/cpec_centerview.png", 1, 5.814],
+  ["/placement/cpec_jefferies.svg", 2, 4.435],
+  ["/placement/tight/cpec_lazard.png", 1, 5.203],
+  ["/placement/tight/cpec_bofa.png", 2, 2.304],
+  ["/placement/tight/cpec_deutsche.png", 3, 1.274],
+  ["/placement/tight/cpec_barclays.png", 2, 5.407],
+  ["/placement/tight/cpec_kohlberg.png", 4, 2.746],
+  ["/placement/tight/cpec_millennium.png", 2, 6.919],
+  ["/placement/tight/cpec_rbc.png", 3, 2.522],
+  ["/placement/tight/cpec_ares.png", 2, 3.252],
+  ["/placement/tight/cpec_wellsfargo.png", 3, 9.56],
+  ["/placement/tight/cpec_rothschild.png", 2, 5.289],
+  ["/placement/tight/cpec_bcg.png", 4, 4.399],
+  ["/placement/tight/cpec_odyssey_ip.png", 3, 5.858],
+  ["/placement/tight/cpec_macquarie.png", 3, 5.04],
+  ["/placement/tight/cpec_stepstone.png", 3, 5.622],
+  ["/placement/tight/cpec_mdg.png", 4, 1.679],
+  ["/placement/tight/cpec_tishman.png", 3, 4.918],
+  ["/placement/tight/cpec_soloman.png", 4, 5.57],
+  ["/placement/tight/cpec_bnp.png", 3, 4.49],
+  ["/placement/tight/cpec_capitalone.png", 4, 2.691],
+  ["/placement/tight/cpec_alpine_white.png", 4, 10.25],
+  ["/placement/tight/cpec_rosecliff.png", 4, 9.176],
+  ["/placement/tight/cpec_convergent.png", 4, 1.729],
 ];
 
-// CSS scale applied to the container div.
-// Image uses Next.js fill + object-contain to fill the container.
-// scale > 1  → zooms in (clips via overflow-hidden on card)
-// scale < 1  → zooms out (shows more breathing room)
-// Barclays SVG viewBox has been cropped so it no longer needs a large scale.
-const SCALE: Record<string, string> = {
-  "/placement/cpec_odyssey_ip.png": "scale-[1.25]",
-  "/placement/cpec_alpine_white.png": "scale-[1.3]",
-  "/placement/cpec_kohlberg.png": "scale-[1.15]",
-  "/placement/cpec_bcg.jpg": "scale-[1.4]",
-  "/placement/cpec_capitalone.png": "scale-[1.3]",
-  "/placement/cpec_mdg.png": "scale-[1.2]",
-  "/placement/cpec_stepstone.png": "scale-[0.9]",
-  // Summer 2027
-  "/placement/cpec_ubs.png":        "scale-[0.8]",
-  "/placement/cpec_jpmchase.png":   "scale-[1.1]",
-  "/placement/cpec_deutsche.png":   "scale-[1.0]",
-  "/placement/cpec_convergent.png": "scale-[1.35]",
-  "/placement/cpec_citi.png":       "scale-[1.15]",
-  "/placement/cpec_ms.png":         "scale-[0.95]",
-  "/placement/cpec_barclays.svg":   "scale-[1.05]",
-  "/placement/cpec_jefferies.svg":  "scale-[0.7]",
-  "/placement/cpec_bofa.png":       "scale-[1.9]",
-  "/placement/bdt.png":             "scale-[0.85]",
-  // Summer 2026 (citi/jpm already above)
-  "/placement/cpec_wellsfargo.png": "scale-[1.4]",
-  "/placement/cpec_goldman.png":    "scale-[1.3]",
-  "/placement/cpec_lazard.png":     "scale-[0.72]",
-  "/placement/cpec_centerview.png": "scale-[1.3]",
-  "/placement/cpec_rothschild.png": "scale-[1.3]",
-  "/placement/cpec_soloman.png":    "scale-[0.9]",
-  "/placement/cpec_millennium.png": "scale-[0.75]",
-  // Alumni
-  "/placement/cpec_blackrock.jpg":  "scale-[1.1]",
-  "/placement/cpec_ares.png":       "scale-[0.75]",
-  "/placement/cpec_rbc.png":        "scale-[1.4]",
-  "/placement/cpec_tishman.jpg":    "scale-[1.7]",
-  "/placement/cpec_macquarie.png":  "scale-[0.95]",
-};
 
 // —————————————————————————————————————————————
 export default function PlacementPageClient() {
@@ -154,25 +126,25 @@ function Collage({ logos }: { logos: Logo[] }) {
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className="grid grid-cols-6 md:grid-cols-12 auto-rows-[16px] md:auto-rows-[26px] gap-x-3 gap-y-0 md:gap-x-5 md:gap-y-0 [grid-auto-flow:dense]"
-    >
-      {logos.map(([src, tier], i) => (
-        <div
-          key={src}
-          className={[
-            TIER_TILE[tier],
-            "relative transition-all duration-700 will-change-transform",
-            show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4",
-          ].join(" ")}
-          style={{ transitionDelay: show ? `${60 + i * 35}ms` : "0ms" }}
-        >
-          <div className={`absolute inset-0 ${SCALE[src] ?? ""}`}>
-            <Image src={src} alt="Placement logo" fill className="object-contain p-1.5 md:p-2" sizes="(max-width: 768px) 50vw, 360px" />
-          </div>
-        </div>
-      ))}
+    <div ref={ref} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 md:gap-x-9 md:gap-y-6">
+      {logos.map(([src, tier, ratio], i) => {
+        const { w, h } = logoSize(src, tier, ratio);
+        return (
+          <Image
+            key={src}
+            src={src}
+            alt=""
+            width={w}
+            height={h}
+            unoptimized={src.endsWith(".svg")}
+            className={[
+              "h-auto max-w-[42vw] md:max-w-none object-contain transition-all duration-700 will-change-transform",
+              show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4",
+            ].join(" ")}
+            style={{ width: w, transitionDelay: show ? `${60 + i * 35}ms` : "0ms" }}
+          />
+        );
+      })}
     </div>
   );
 }
