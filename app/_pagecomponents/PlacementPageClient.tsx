@@ -23,6 +23,7 @@ const BOOST: Record<string, number> = {
   "/placement/tight/cpec_lazard.png": 0.85,
   "/placement/tight/cpec_blackrock.png": 0.7,
   "/placement/cpec_jefferies.svg": 0.8,
+  "/placement/cpec_barclays.svg": 1.45,
   "/placement/tight/cpec_millennium.png": 1.15,
 };
 
@@ -46,7 +47,7 @@ const LOGOS: Logo[] = [
   ["/placement/tight/cpec_lazard.png", 1, 5.203],
   ["/placement/tight/cpec_ubs.png", 3, 2.729],
   ["/placement/tight/cpec_deutsche.png", 3, 1.274],
-  ["/placement/tight/cpec_barclays.png", 2, 5.407],
+  ["/placement/cpec_barclays.svg", 2, 6.222],
   ["/placement/tight/cpec_bcg.png", 4, 4.399],
   ["/placement/tight/cpec_millennium.png", 2, 6.919],
   ["/placement/tight/cpec_rbc.png", 3, 2.522],
