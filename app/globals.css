@@ -3,7 +3,7 @@
 
 /* Your site tokens (edit as you like) */
 :root {
-  --nav-height: 80px;
+  --nav-height: 5rem;
   --brand-dark: rgb(15, 23, 42);
   --brand-red: #D61F26;
   --container: 72rem;
@@ -11,6 +11,11 @@
 
 html, body { height: 100%; }
 html { scroll-behavior: smooth; }
+
+/* Desktop: render everything at 80% scale (rem-based sizing) */
+@media (min-width: 768px) {
+  html { font-size: 80%; }
+}
 
 /* Neutral defaults; Tailwind classes override these */
 body {
@@ -50,7 +55,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .cpec-site-loader__inner {
-  width: min(390px, 68vw);
+  width: min(24.375rem, 68vw);
 }
 
 .cpec-site-loader__inner img {
@@ -94,7 +99,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .cpec-member-transition img {
-  width: min(390px, 68vw);
+  width: min(24.375rem, 68vw);
   height: auto;
 }
 

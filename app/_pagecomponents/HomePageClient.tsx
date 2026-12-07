@@ -163,7 +163,7 @@ export default function HomePage() {
             {[...TREK_FIRMS, ...TREK_FIRMS].map((firm, i) => (
               <li key={`${firm.name}-${i}`} aria-hidden={i >= TREK_FIRMS.length} className="flex h-20 shrink-0 items-center px-8 md:px-12">
                 {firm.logo ? (
-                  <Image src={firm.logo} alt={firm.name} width={260} height={80} className="h-14 md:h-16 w-auto max-w-[240px] object-contain" />
+                  <Image src={firm.logo} alt={firm.name} width={260} height={80} className="h-14 md:h-16 w-auto max-w-[15rem] object-contain" />
                 ) : (
                   <span className="whitespace-nowrap text-lg md:text-xl font-bold uppercase tracking-wider">{firm.name}</span>
                 )}

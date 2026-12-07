@@ -13,7 +13,7 @@ export default function VideoHero() {
   return (
     <section
       className="relative w-full overflow-hidden"
-      style={{ height: "100svh", minHeight: "560px" }}
+      style={{ height: "100svh", minHeight: "35rem" }}
     >
       {/* Background video (darkened via filters for contrast) */}
       <video

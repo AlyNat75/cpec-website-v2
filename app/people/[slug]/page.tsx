@@ -40,10 +40,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <div className="mx-auto w-full max-w-7xl px-6 pt-36 md:pt-40 pb-20">
 
         {/* 2-column half/half layout on desktop */}
-        <article className="grid grid-cols-1 items-start gap-10 md:grid-cols-[minmax(0,460px)_1fr] lg:gap-14">
+        <article className="grid grid-cols-1 items-start gap-10 md:grid-cols-[minmax(0,28.75rem)_1fr] lg:gap-14">
 
           {/* Left: headshot */}
-          <div className="relative w-full h-[390px] md:h-[500px] lg:h-[560px] overflow-hidden">
+          <div className="relative w-full h-[24.375rem] md:h-[31.25rem] lg:h-[35rem] overflow-hidden">
             <Image
               src={person.headshot}
               alt={`Headshot of ${person.name}`}

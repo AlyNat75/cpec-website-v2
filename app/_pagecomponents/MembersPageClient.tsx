@@ -110,7 +110,7 @@ function AnimatedGroups({ groups }: { groups: Group[] }) {
                 <div
                   key={p.href}
                   className={[
-                    "w-full max-w-xs sm:w-[calc(50%-2rem)] lg:w-[300px] transition-all duration-700 will-change-transform",
+                    "w-full max-w-xs sm:w-[calc(50%-2rem)] lg:w-[18.75rem] transition-all duration-700 will-change-transform",
                     visible[idx] ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4",
                   ].join(" ")}
                   style={{ transitionDelay: visible[idx] ? `${100 + i * 60}ms` : "0ms" }}

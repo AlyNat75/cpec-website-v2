@@ -134,7 +134,7 @@ export default function NavBar({ forceSolid = false }: { forceSolid?: boolean })
                 <div
                   role="menu"
                   className={[
-                    "absolute right-0 mt-2 min-w-[220px] overflow-hidden rounded-lg shadow-lg ring-1 ring-black/10",
+                    "absolute right-0 mt-2 min-w-[13.75rem] overflow-hidden rounded-lg shadow-lg ring-1 ring-black/10",
                     scrolled ? "bg-white" : "bg-black/70 backdrop-blur",
                   ].join(" ")}
                 >

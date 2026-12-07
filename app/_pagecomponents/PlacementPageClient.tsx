@@ -78,7 +78,7 @@ export default function PlacementPageClient() {
       {/* Banner */}
       <section
         className="relative w-full overflow-hidden"
-        style={{ height: "68vh", minHeight: "380px", maxHeight: "680px" }}
+        style={{ height: "68vh", minHeight: "23.75rem", maxHeight: "42.5rem" }}
       >
         <img
           src="/media/cpec_placementbanner.jpg"
