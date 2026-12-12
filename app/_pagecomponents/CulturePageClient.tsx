@@ -17,7 +17,6 @@ const PHOTOS: { src: string; alt: string; zoom?: number; position?: string }[] =
   { src: "/media/culture/culture-ski.jpg", alt: "CPEC members on a ski trip" },
   { src: "/media/culture/culture-arch-window.jpg", alt: "CPEC members in suits on campus", zoom: 1.25 },
   { src: "/media/culture/culture-arches-trio.jpg", alt: "CPEC members under the arches" },
-  { src: "/media/culture/culture-dinner.jpg", alt: "CPEC members at an outdoor dinner" },
 ];
 
 export default function CulturePageClient() {
